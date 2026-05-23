@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="이진수 변환기 - 10진수, 8진수, 16진수를 이진수로 변환하고 비트 시각화를 확인하세요. Binary Number Converter.">
+  <title>이진수 변환기 | Binary Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="22" stroke="url(#grad1)" stroke-width="2.5" fill="none" />
+            <circle cx="24" cy="24" r="16" stroke="url(#grad2)" stroke-width="1.5" fill="none"
+              stroke-dasharray="4 3" />
+            <text x="24" y="20" text-anchor="middle" fill="url(#grad1)" font-family="JetBrains Mono" font-size="10"
+              font-weight="700">01</text>
+            <text x="24" y="33" text-anchor="middle" fill="url(#grad2)" font-family="JetBrains Mono" font-size="10"
+              font-weight="700">10</text>
+            <defs>
+              <linearGradient id="grad1" x1="0" y1="0" x2="48" y2="48">
+                <stop offset="0%" stop-color="#6366f1" />
+                <stop offset="100%" stop-color="#3b82f6" />
+              </linearGradient>
+              <linearGradient id="grad2" x1="0" y1="0" x2="48" y2="48">
+                <stop offset="0%" stop-color="#3b82f6" />
+                <stop offset="100%" stop-color="#6366f1" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>이진수 변환기</h1>
+          <span class="subtitle">Binary Number Converter</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Explainer Section -->
+      <section class="explainer-section">
+        <div class="explainer-card">
+          <h2 class="explainer-title">이진수란? <span class="explainer-en">What is Binary?</span></h2>
+          <p class="explainer-desc">
+            <strong>이진수(Binary)</strong>는 0과 1 두 개의 숫자만으로 수를 표현하는 <em>2진법</em> 체계입니다.
+            컴퓨터의 모든 데이터는 궁극적으로 이진수로 저장되며, 각 자릿수를 <strong>비트(bit)</strong>라고 합니다.
+          </p>
+          <div class="explainer-example">
+            <div class="explainer-example-label">예시: 10진수 13을 이진수로 변환</div>
+            <div class="explainer-conversion">
+              <div class="explainer-step">
+                <span class="step-division">13 ÷ 2 = 6</span>
+                <span class="step-remainder">나머지 <strong>1</strong></span>
+              </div>
+              <div class="explainer-step">
+                <span class="step-division">6 ÷ 2 = 3</span>
+                <span class="step-remainder">나머지 <strong>0</strong></span>
+              </div>
+              <div class="explainer-step">
+                <span class="step-division">3 ÷ 2 = 1</span>
+                <span class="step-remainder">나머지 <strong>1</strong></span>
+              </div>
+              <div class="explainer-step">
+                <span class="step-division">1 ÷ 2 = 0</span>
+                <span class="step-remainder">나머지 <strong>1</strong></span>
+              </div>
+            </div>
+            <div class="explainer-demo">
+              <span class="explainer-demo-original">13</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+              <span class="explainer-demo-cipher">1101</span>
+            </div>
+          </div>
+          <p class="explainer-tip">아래 도구로 직접 숫자를 입력하고 다양한 진법으로 변환해 보세요!</p>
+        </div>
+      </section>
+
+      <!-- Converter Tabs -->
+      <section class="tabs-section">
+        <div class="converter-tabs" id="converter-tabs" role="tablist" aria-label="변환 모드 선택">
+          <button class="converter-tab active" id="tab-number" role="tab" aria-selected="true"
+            aria-controls="panel-number" data-tab="number">
+            <span class="tab-icon">#</span>
+            <span>숫자 진법 변환</span>
+          </button>
+          <button class="converter-tab" id="tab-text" role="tab" aria-selected="false" aria-controls="panel-text"
+            data-tab="text">
+            <span class="tab-icon">Aa</span>
+            <span>문자 인코딩 변환</span>
+          </button>
+          <div class="tab-indicator" id="tab-indicator"></div>
+        </div>
+      </section>
+
+      <div class="tab-panel active" id="panel-number" role="tabpanel" aria-labelledby="tab-number">
+        <!-- Bit Visualization -->
+        <section class="bits-section">
+          <div class="bits-container" id="bits-container">
+            <div class="bits-header">
+              <span class="bits-title">비트 시각화 (Bit Visualization)</span>
+              <span class="bits-info" id="bits-info">8-bit</span>
+            </div>
+            <div class="bits-grid" id="bits-grid">
+              <!-- Generated by JS -->
+            </div>
+            <div class="bits-powers" id="bits-powers">
+              <!-- Generated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Input Base Selection -->
+        <section class="controls-section">
+          <div class="mode-toggle-group">
+            <label class="control-label">입력 진법 (Input Base)</label>
+            <div class="mode-toggle" id="base-toggle">
+              <button class="mode-btn" data-base="2" id="btn-base2">
+                <span class="base-num">2</span>
+                <span>이진수</span>
+              </button>
+              <button class="mode-btn active" data-base="10" id="btn-base10">
+                <span class="base-num">10</span>
+                <span>십진수</span>
+              </button>
+              <button class="mode-btn" data-base="8" id="btn-base8">
+                <span class="base-num">8</span>
+                <span>팔진수</span>
+              </button>
+              <button class="mode-btn" data-base="16" id="btn-base16">
+                <span class="base-num">16</span>
+                <span>십육진수</span>
+              </button>
+              <div class="mode-indicator" id="base-indicator"></div>
+            </div>
+          </div>
+        </section>
+
+      <!-- Input / Output -->
+      <section class="io-section">
+        <div class="io-card input-card">
+          <div class="io-header">
+            <div class="io-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+              </svg>
+              <span id="input-label">입력 (Input)</span>
+            </div>
+            <button class="clear-btn" id="clear-input" aria-label="입력 지우기">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+              <span>지우기</span>
+            </button>
+          </div>
+          <input type="text" id="input-text" placeholder="숫자를 입력하세요..." spellcheck="false" autocomplete="off">
+          <div class="io-footer">
+            <span class="char-count" id="input-hint">10진수 입력</span>
+          </div>
+        </div>
+
+        <div class="io-arrow">
+          <div class="arrow-circle" id="swap-btn" title="입력과 출력 교환">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9" />
+              <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+              <polyline points="7 23 3 19 7 15" />
+              <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Output Cards -->
+        <div class="output-grid" id="output-grid">
+          <div class="io-card output-card" data-base="2" id="output-bin">
+            <div class="io-header">
+              <div class="io-title">
+                <span class="output-base-badge">BIN</span>
+                <span>이진수 (Binary)</span>
+              </div>
+              <button class="copy-btn" data-target="bin" aria-label="이진수 복사">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>복사</span>
+              </button>
+            </div>
+            <div class="output-display" id="output-bin-value"></div>
+          </div>
+
+          <div class="io-card output-card" data-base="10" id="output-dec">
+            <div class="io-header">
+              <div class="io-title">
+                <span class="output-base-badge dec">DEC</span>
+                <span>십진수 (Decimal)</span>
+              </div>
+              <button class="copy-btn" data-target="dec" aria-label="십진수 복사">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>복사</span>
+              </button>
+            </div>
+            <div class="output-display" id="output-dec-value"></div>
+          </div>
+
+          <div class="io-card output-card" data-base="8" id="output-oct">
+            <div class="io-header">
+              <div class="io-title">
+                <span class="output-base-badge oct">OCT</span>
+                <span>팔진수 (Octal)</span>
+              </div>
+              <button class="copy-btn" data-target="oct" aria-label="팔진수 복사">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>복사</span>
+              </button>
+            </div>
+            <div class="output-display" id="output-oct-value"></div>
+          </div>
+
+          <div class="io-card output-card" data-base="16" id="output-hex">
+            <div class="io-header">
+              <div class="io-title">
+                <span class="output-base-badge hex">HEX</span>
+                <span>십육진수 (Hexadecimal)</span>
+              </div>
+              <button class="copy-btn" data-target="hex" aria-label="십육진수 복사">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>복사</span>
+              </button>
+            </div>
+            <div class="output-display" id="output-hex-value"></div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- Power of 2 Table -->
+      <section class="powers-section">
+        <button class="section-toggle" id="powers-toggle">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          <span>2의 거듭제곱 표 (Powers of 2)</span>
+          <svg class="toggle-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        <div class="section-content" id="powers-content">
+          <div class="powers-table" id="powers-table">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ASCII Table -->
+      <section class="ascii-section">
+        <button class="section-toggle" id="ascii-toggle">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 7 4 4 20 4 20 7" />
+            <line x1="9" y1="20" x2="15" y2="20" />
+            <line x1="12" y1="4" x2="12" y2="20" />
+          </svg>
+          <span>ASCII 문자 표 (ASCII Table)</span>
+          <svg class="toggle-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        <div class="section-content" id="ascii-content">
+          <div class="ascii-table" id="ascii-table">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Bitwise Operations -->
+      <section class="bitwise-section">
+        <button class="section-toggle" id="bitwise-toggle">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <span>비트 연산 (Bitwise Operations)</span>
+          <svg class="toggle-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        <div class="section-content" id="bitwise-content">
+          <div class="bitwise-controls">
+            <div class="bitwise-input-group">
+              <label class="bitwise-label" for="bitwise-a">숫자 A (10진수)</label>
+              <input type="text" id="bitwise-a" class="bitwise-input" placeholder="예: 12" value="12">
+            </div>
+            <div class="bitwise-input-group">
+              <label class="bitwise-label" for="bitwise-b">숫자 B (10진수)</label>
+              <input type="text" id="bitwise-b" class="bitwise-input" placeholder="예: 10" value="10">
+            </div>
+          </div>
+          <div class="bitwise-results" id="bitwise-results">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- History Section -->
+      <section class="history-section">
+        <div class="history-header">
+          <div class="history-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>변환 히스토리 (History)</span>
+          </div>
+          <button class="history-clear-btn" id="history-clear" aria-label="히스토리 전체 삭제">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+            <span>전체 삭제</span>
+          </button>
+        </div>
+        <div class="history-list" id="history-list">
+          <div class="history-empty" id="history-empty">아직 변환 기록이 없습니다.</div>
+        </div>
+      </section>
+      </div>
+
+      <div class="tab-panel" id="panel-text" role="tabpanel" aria-labelledby="tab-text" hidden>
+        <section class="text-converter-section">
+          <div class="text-control-grid">
+            <div class="mode-toggle-group">
+              <label class="control-label">인코딩 방식 (Encoding)</label>
+              <div class="mini-toggle" id="encoding-toggle">
+                <button class="mini-btn active" data-encoding="utf8" id="btn-encoding-utf8">UTF-8</button>
+                <button class="mini-btn" data-encoding="ascii" id="btn-encoding-ascii">ASCII</button>
+              </div>
+            </div>
+            <div class="mode-toggle-group">
+              <label class="control-label">변환 방향 (Direction)</label>
+              <div class="mini-toggle" id="text-direction-toggle">
+                <button class="mini-btn active" data-direction="text-to-binary" id="btn-text-to-binary">문자 → 이진수</button>
+                <button class="mini-btn" data-direction="binary-to-text" id="btn-binary-to-text">이진수 → 문자</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="io-card text-input-card">
+            <div class="io-header">
+              <div class="io-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="4 7 4 4 20 4 20 7" />
+                  <line x1="9" y1="20" x2="15" y2="20" />
+                  <line x1="12" y1="4" x2="12" y2="20" />
+                </svg>
+                <span id="text-input-label">문자 입력 (Text Input)</span>
+              </div>
+              <button class="clear-btn" id="clear-text-input" aria-label="문자 입력 지우기">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+                <span>지우기</span>
+              </button>
+            </div>
+            <textarea id="text-input" spellcheck="false" autocomplete="off">HELLO</textarea>
+            <div class="io-footer">
+              <span class="char-count" id="text-input-hint">문자를 입력하면 UTF-8 바이트 단위 이진수로 변환됩니다</span>
+            </div>
+          </div>
+
+          <div class="encoding-summary-grid">
+            <div class="encoding-summary-card">
+              <span class="summary-label">문자 수</span>
+              <strong id="encoding-char-count">0</strong>
+            </div>
+            <div class="encoding-summary-card">
+              <span class="summary-label">바이트 수</span>
+              <strong id="encoding-byte-count">0</strong>
+            </div>
+            <div class="encoding-summary-card">
+              <span class="summary-label">현재 모드</span>
+              <strong id="encoding-mode-label">UTF-8</strong>
+            </div>
+          </div>
+
+          <div class="io-card text-output-card">
+            <div class="io-header">
+              <div class="io-title">
+                <span class="output-base-badge">BIN</span>
+                <span id="text-output-label">이진수 출력 (Binary Output)</span>
+              </div>
+              <button class="copy-btn" id="copy-text-output" aria-label="문자 변환 결과 복사">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>복사</span>
+              </button>
+            </div>
+            <div class="output-display text-output-display" id="text-output"></div>
+          </div>
+
+          <div class="encoding-note">
+            <div>
+              <strong>ASCII</strong>
+              <span>영문, 숫자, 기본 특수문자를 1바이트로 표현합니다.</span>
+            </div>
+            <div>
+              <strong>UTF-8</strong>
+              <span>영어 A는 1바이트, 한글 가는 보통 3바이트로 저장됩니다.</span>
+            </div>
+          </div>
+
+          <div class="encoding-table-card">
+            <div class="bits-header">
+              <span class="bits-title">문자별 바이트 분석 (Character Byte Breakdown)</span>
+              <span class="bits-info" id="encoding-table-info">0 byte</span>
+            </div>
+            <div class="encoding-table-wrap">
+              <table class="encoding-table">
+                <thead>
+                  <tr>
+                    <th>문자</th>
+                    <th>10진수</th>
+                    <th>16진수</th>
+                    <th>2진수</th>
+                  </tr>
+                </thead>
+                <tbody id="encoding-table-body">
+                  <!-- Generated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>이진수 변환기 &copy; 2026 &mdash; 컴퓨터 과학의 기본, 진법 변환</p>
+    </footer>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+      stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+    <span id="toast-msg">복사되었습니다!</span>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
